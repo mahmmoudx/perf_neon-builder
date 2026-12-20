@@ -70,8 +70,10 @@ lineage_hide_procfs() {
     echo " -- Applying Lineage Hide procfs scrub..."
     dir=$(mktemp -d) || { echo "-- Fatal: could not create temp dir for Lineage Hide!"; exit 1; }
     script="add_sus_lineage_hide.sh"
+    # Pin to f8618f71c6: upstream moved scripts/patch -> scripts/kernel_patch on
+    # 2026-12-19 20:41Z (5f073c1345), which broke the unpinned main URL.
     if ! curl -fsSL --retry 3 \
-        "https://raw.githubusercontent.com/3515615107/Lineage_Hide/refs/heads/main/scripts/patch/$script" \
+        "https://raw.githubusercontent.com/3515615107/Lineage_Hide/f8618f71c6/scripts/patch/$script" \
         -o "$dir/$script"; then
         echo "-- Fatal: could not download Lineage Hide $script!"
         rm -rf "$dir"
