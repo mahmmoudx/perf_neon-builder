@@ -4,8 +4,13 @@
 # NonGKI manual hook script is not used here.
 
 # Export KernelSU variables
-KSU_SETUP_URI="https://raw.githubusercontent.com/Baka-SU/BakaSU/refs/heads/main/kernel/setup.sh"
-KSU_SETUP_BRANCH="main"
+# Pin BakaSU to the exact commit the stock COS17 kernel was built from:
+# driver v4.2.0-rc3-963810b7 (version code 35309) / ksu_uapi_version 6, which
+# matches the ROM's ksud + manager. Building from main (v1.0.0-3048ad8f,
+# uapi 7) broke KernelSU module mounting -> mountify metamodule + PUI
+# installer overlay never applied -> "There must be exactly one installer".
+KSU_SETUP_BRANCH="${KSU_SETUP_BRANCH:-963810b7a14406599ced98b8d64107921b01a951}"
+KSU_SETUP_URI="https://raw.githubusercontent.com/Baka-SU/BakaSU/${KSU_SETUP_BRANCH}/kernel/setup.sh"
 SUSFS_BRANCH="${SUSFS_BRANCH:-gki-android16-${KERNEL_VERSION}}"
 SUSFS_RAW="https://gitlab.com/simonpunk/susfs4ksu/-/raw/$SUSFS_BRANCH/kernel_patches"
 SUSFS_PATCH="$SUSFS_RAW/50_add_susfs_in_$SUSFS_BRANCH.patch"
@@ -84,7 +89,6 @@ set_config "$FINAL_DEFCONFIG" \
     CONFIG_KSU_SUSFS_SUS_MOUNT=y \
     CONFIG_KSU_SUSFS_SUS_KSTAT=y \
     CONFIG_KSU_SUSFS_SPOOF_UNAME=y \
-    CONFIG_KSU_SUSFS_ENABLE_LOG=y \
     CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y \
     CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y \
     CONFIG_KSU_SUSFS_OPEN_REDIRECT=y \

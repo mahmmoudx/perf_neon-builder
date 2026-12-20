@@ -144,6 +144,13 @@ fi
 # --- Patches and goodies -----------------------------------------------------
 export FINAL_DEFCONFIG="arch/arm64/configs/$MAIN_DEFCONFIG"
 [ -f "$KERNEL_DIR/$FINAL_DEFCONFIG" ] || fail "no $FINAL_DEFCONFIG in $KERNEL_DIR"
+# Optional: start from a stock IKCONFIG dump (full .config) instead of the
+# upstream defconfig, to reproduce the stock kernel configuration exactly.
+if [ -n "${STOCK_CONFIG:-}" ]; then
+    [ -f "$STOCK_CONFIG" ] || fail "STOCK_CONFIG $STOCK_CONFIG not found"
+    cp "$STOCK_CONFIG" "$KERNEL_DIR/$FINAL_DEFCONFIG"
+    echo "-- Using stock IKCONFIG as defconfig base: $STOCK_CONFIG"
+fi
 echo "-- Loading device specific patches..."
 source patches/patches.sh
 echo "-- Loading goodies..."
