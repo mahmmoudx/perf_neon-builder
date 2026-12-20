@@ -158,6 +158,13 @@ source scripts/goodies.sh
 
 # --- Kernel, modules and device trees ---------------------------------------
 cd "$KERNEL_DIR" || fail "no $KERNEL_DIR"
+# The port tree's WALT sysctl code (kernel/sched/walt/walt.c) and the current
+# SUSFS patch (fs/susfs.c) do not compile with the stock image's
+# SCHED_DEBUG=n / KSU_SUSFS_ENABLE_LOG=n; keep both on so the stock IKCONFIG
+# base builds unchanged. (v1 build, which booted, had both enabled.)
+if [ -n "${STOCK_CONFIG:-}" ]; then
+    set_config "$FINAL_DEFCONFIG" CONFIG_SCHED_DEBUG=y CONFIG_KSU_SUSFS_ENABLE_LOG=y
+fi
 MAKE_ARGS=(O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 "CC=$CC_ARG"
     KBUILD_BUILD_USER="$KBUILD_BUILD_USER" KBUILD_BUILD_HOST="$KBUILD_BUILD_HOST")
 echo "-- Configuring ($MAIN_DEFCONFIG)..."
